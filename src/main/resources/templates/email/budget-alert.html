@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background: white; border-radius: 8px; overflow: hidden; }
+        .header { background: #ef4444; padding: 24px; text-align: center; }
+        .header h1 { color: white; margin: 0; font-size: 24px; }
+        .body { padding: 32px; }
+        .alert-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 16px; border-radius: 4px; margin: 24px 0; }
+        .stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .footer { background: #f5f5f5; padding: 16px; text-align: center; color: #999; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚠️ Presupuesto Superado</h1>
+    </div>
+    <div class="body">
+        <p>Hola <strong th:text="${userName}">Usuario</strong>,</p>
+        <p>Has superado el presupuesto definido para la categoría:</p>
+
+        <div class="alert-box">
+            <strong th:text="${categoryName}">Categoría</strong>
+        </div>
+
+        <div class="stat">
+            <span>Límite definido</span>
+            <strong th:text="${currency + ' ' + limitAmount}">PEN 0.00</strong>
+        </div>
+        <div class="stat">
+            <span>Gasto actual</span>
+            <strong style="color:#ef4444" th:text="${currency + ' ' + consumed}">PEN 0.00</strong>
+        </div>
+        <div class="stat">
+            <span>Excedido en</span>
+            <strong style="color:#ef4444" th:text="${currency + ' ' + exceeded}">PEN 0.00</strong>
+        </div>
+
+        <p style="margin-top:24px">Te recomendamos revisar tus gastos en FinTrack.</p>
+    </div>
+    <div class="footer">
+        FinTrack — Control de Gastos Personales
+    </div>
+</div>
+</body>
+</html>
