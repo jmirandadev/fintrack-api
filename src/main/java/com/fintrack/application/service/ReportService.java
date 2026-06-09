@@ -17,6 +17,10 @@ import java.util.UUID;
 @Service
 public class ReportService {
 
+    private BigDecimal orZero(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
+    }
+
     private final ExpenseRepository expenseRepository;
     private final IncomeRepository incomeRepository;
     private final CategoryRepository categoryRepository;
@@ -37,18 +41,18 @@ public class ReportService {
 
     public ReportResponse getMonthlyReport(UUID userId, int month, int year) {
         // Totales del mes actual
-        BigDecimal totalIncomes = incomeRepository
-                .sumByUserIdAndMonthAndYear(userId, month, year);
-        BigDecimal totalExpenses = expenseRepository
-                .sumByUserIdAndMonthAndYear(userId, month, year);
+        BigDecimal totalIncomes = orZero(incomeRepository
+                .sumByUserIdAndMonthAndYear(userId, month, year));
+        BigDecimal totalExpenses = orZero(expenseRepository
+                .sumByUserIdAndMonthAndYear(userId, month, year));
 
         // Totales del mes anterior
         int prevMonth = month == 1 ? 12 : month - 1;
         int prevYear = month == 1 ? year - 1 : year;
-        BigDecimal previousIncomes = incomeRepository
-                .sumByUserIdAndMonthAndYear(userId, prevMonth, prevYear);
-        BigDecimal previousExpenses = expenseRepository
-                .sumByUserIdAndMonthAndYear(userId, prevMonth, prevYear);
+        BigDecimal previousIncomes = orZero(incomeRepository
+                .sumByUserIdAndMonthAndYear(userId, prevMonth, prevYear));
+        BigDecimal previousExpenses = orZero(expenseRepository
+                .sumByUserIdAndMonthAndYear(userId, prevMonth, prevYear));
 
         // Gastos por categoría
         List<Object[]> byCategory = expenseRepository
@@ -67,8 +71,8 @@ public class ReportService {
                             .doubleValue()
                     : 0);
 
-            categoryRepository.findById(categoryId).ifPresent(cat ->
-                    summary.setCategoryName(cat.getName()));
+            categoryRepository.findById(categoryId)
+                    .ifPresent(cat -> summary.setCategoryName(cat.getName()));
 
             categorySummaries.add(summary);
         }
@@ -82,8 +86,7 @@ public class ReportService {
             UUID pmId = (UUID) row[0];
             BigDecimal total = (BigDecimal) row[1];
 
-            ReportResponse.PaymentMethodSummary summary =
-                    new ReportResponse.PaymentMethodSummary();
+            ReportResponse.PaymentMethodSummary summary = new ReportResponse.PaymentMethodSummary();
             summary.setTotal(total);
             summary.setPercentage(totalExpenses.compareTo(BigDecimal.ZERO) > 0
                     ? total.multiply(BigDecimal.valueOf(100))
@@ -91,8 +94,8 @@ public class ReportService {
                             .doubleValue()
                     : 0);
 
-            paymentMethodRepository.findById(pmId).ifPresent(pm ->
-                    summary.setPaymentMethodName(pm.getName()));
+            paymentMethodRepository.findById(pmId)
+                    .ifPresent(pm -> summary.setPaymentMethodName(pm.getName()));
 
             paymentSummaries.add(summary);
         }
